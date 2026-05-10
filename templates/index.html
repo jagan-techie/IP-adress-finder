@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Advanced IP Information Tool</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+  <!-- ✅ FULLSCREEN MATRIX BACKGROUND -->
+  <canvas id="matrix"></canvas>
+
+  <!-- ✅ OPTIONAL IMAGE OVERLAY -->
+  <div class="bg-image"></div>
+
+  <!-- ✅ UI CONTENT -->
+  <div class="container">
+    <h2>Advanced IP Address Finder</h2>
+
+    <form method="POST">
+      <input type="text" name="domain" placeholder="Enter domain (example: google.com)" required>
+      <button type="submit">Get IP Details</button>
+    </form>
+
+    {% if result %}
+    <div class="result">
+      <h3>Results:</h3>
+      {% if result.error %}
+        <p style="color:red;">{{ result.error }}</p>
+      {% else %}
+        <p><span class="label">IP Address:</span> {{ result.ip }}</p>
+            <p><span class="label">Hostname:</span> {{ result.hostname }}</p>
+            <p><span class="label">Country:</span> {{ result.country }}</p>
+            <p><span class="label">Region:</span> {{ result.region }}</p>
+            <p><span class="label">City:</span> {{ result.city }}</p>
+            <p><span class="label">ISP / Organization:</span> {{ result.isp }}</p>
+            <p><span class="label">Ping Response:</span> {{ result.ping }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ✅ MATRIX SCRIPT -->
+  <script>
+    const canvas = document.getElementById("matrix");
+    const ctx = canvas.getContext("2d");
+
+    const letters = "01";
+    const fontSize = 16;
+    let columns, drops;
+
+    function setupMatrix() {
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+
+      canvas.style.width = window.innerWidth + "px";
+      canvas.style.height = window.innerHeight + "px";
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      columns = Math.floor(window.innerWidth / fontSize);
+      drops = new Array(columns).fill(0);
+    }
+
+    function drawMatrix() {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#00ff00";
+      ctx.font = fontSize + "px Iceland, monospace";
+
+      for (let i = 0; i < drops.length; i++) {
+        const char = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+
+        if (drops[i] * fontSize > window.innerHeight && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i]++;
+      }
+    }
+
+    setupMatrix();
+    setInterval(drawMatrix, 33);
+    window.addEventListener("resize", setupMatrix);
+  </script>
+
+</body>
+</html>
